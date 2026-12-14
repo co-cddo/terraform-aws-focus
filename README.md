@@ -192,6 +192,20 @@ module "focus" {
 
 All releases are listed on the [GitHub Releases page](https://github.com/co-cddo/terraform-aws-focus/releases).
 
+## Terraform and provider versions
+
+This is a reusable module, so `providers.tf` declares provider sources without exact version pins: the root module that calls it chooses the versions. Callers should pin providers to exact versions and commit their own `.terraform.lock.hcl`.
+
+The committed `.terraform.lock.hcl` is only used by this repository's own CI (`terraform init` and `terraform validate`). Terraform ignores lock files inside modules, so it doesn't affect callers. CI also pins the Terraform CLI to an exact version (`terraform_version` in `.github/workflows/quality.yml`) and `hashicorp/setup-terraform` to a commit SHA.
+
+Following [HCSEC-2026-64](https://discuss.hashicorp.com/t/78844) (HashiCorp CI compromise, December 2026), do not upgrade the locked providers or the CI Terraform version until HashiCorp's investigation concludes, and check the bulletin before any upgrade. To update the lock file, run:
+
+```bash
+terraform init -backend=false -upgrade
+terraform providers lock -platform=linux_amd64 -platform=linux_arm64 \
+  -platform=darwin_amd64 -platform=darwin_arm64
+```
+
 ## Support and contact
 
 This module is maintained by the [OCTO Observability team](https://github.com/orgs/co-cddo/teams/octo-observability) at the Department for Science, Innovation & Technology.
